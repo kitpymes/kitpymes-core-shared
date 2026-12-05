@@ -646,7 +646,7 @@ public static partial class VerifyExtensions
     /// <param name="argumentName">Nombre del argumento.</param>
     /// <returns>argument | SharedException.</returns>
     public static string ToThrowIfNotDomain([NotNull] this string? argument, [CallerArgumentExpression(nameof(argument))] string? argumentName = null)
-    => argument.ToThrowIf(Messages.InvalidFormat(argumentName), () => !argument.ToIsSubdomain());
+    => argument.ToThrowIf(Messages.InvalidFormat(argumentName), () => !argument.ToIsDomain());
 
     #endregion Domain
 
@@ -667,7 +667,7 @@ public static partial class VerifyExtensions
     /// <param name="argumentName">Nombre del argumento.</param>
     /// <returns>argument | SharedException.</returns>
     public static string ToThrowIfNotHostname([NotNull] this string? argument, [CallerArgumentExpression(nameof(argument))] string? argumentName = null)
-    => argument.ToThrowIf(Messages.InvalidFormat(argumentName), () => !argument.ToIsSubdomain());
+    => argument.ToThrowIf(Messages.InvalidFormat(argumentName), () => !argument.ToIsHostname());
 
     #endregion Hostname
 

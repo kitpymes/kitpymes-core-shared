@@ -579,7 +579,7 @@ public static class StringExtensions
     /// </summary>
     /// <param name="directoryPath">Directorio donde se encuentran los archivos.</param>
     /// <param name="searchOption">Opciones de búsqueda.</param>
-    /// <param name="includeExtensions">Extensiones a incluir, si no se pasa ningún valor incluye a todas.</param>
+    /// <param name="includeExtensions">Extensiones ("txt", ".txt") o patrones ("*.txt", "informe.*"); sin ninguno, todos los ficheros. Un nombre completo sin comodín se toma como extensión.</param>
     /// <returns>La lista con los datos de los archivos.</returns>
     public static async Task<List<(string fileName, string filePath, string fileConvert, byte[] fileBytes, long fileLength, string fileContentType)?>?> ToDirectoryReadFilesAsync(
         this string directoryPath,

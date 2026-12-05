@@ -26,10 +26,6 @@ using System.Reflection;
 /// </remarks>
 public static class QueryableExtensions
 {
-    private static readonly MethodInfo OrderByMethod = new Func<IQueryable<object>, Expression<Func<object, object>>, IOrderedQueryable<object>>(Queryable.OrderBy).Method.GetGenericMethodDefinition();
-
-    private static readonly MethodInfo OrderByDescendingMethod = new Func<IQueryable<object>, Expression<Func<object, object>>, IOrderedQueryable<object>>(Queryable.OrderByDescending).Method.GetGenericMethodDefinition();
-
     /// <summary>
     /// Filtra una secuencia de valores basada en un predicado.
     /// </summary>
@@ -118,8 +114,14 @@ public static class QueryableExtensions
         var body = properties.Split('.').Aggregate<string, Expression>(parameter, Expression.Property);
         var keySelector = Expression.Lambda(body, parameter);
 
-        var orderBy = (ascending ? OrderByMethod : OrderByDescendingMethod).MakeGenericMethod(typeof(T), body.Type);
+        var name = ascending ? nameof(Queryable.OrderBy) : nameof(Queryable.OrderByDescending);
+        var orderBy = typeof(Queryable)
+            .GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .Single(x => x.Name == name && x.GetParameters().Length == 2)
+            .MakeGenericMethod(typeof(T), body.Type);
 
-        return (IQueryable<T>)orderBy.Invoke(null, new object[] { queryable, keySelector })!;
+        var ordered = orderBy.Invoke(null, new object[] { queryable, keySelector }) as IQueryable<T>;
+
+        return ordered!;
     }
 }

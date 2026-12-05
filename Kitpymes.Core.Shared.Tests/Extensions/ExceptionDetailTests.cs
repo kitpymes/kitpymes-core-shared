@@ -81,6 +81,17 @@ namespace Kitpymes.Core.Shared.Tests.Extensions
             CollectionAssert.Contains(lineas, "   Type: System.FormatException");
         }
 
+        [TestMethod]
+        public void ToFullMessageDetail_LasOpcionesLleganALaInterna()
+        {
+            var excepcion = new InvalidOperationException("fuera", new ArgumentException("dentro"));
+
+            var lineas = excepcion.ToFullMessageDetail(o => o.OmitNullValues = false).Split(Environment.NewLine);
+
+            CollectionAssert.Contains(lineas, " HelpLink: ");
+            CollectionAssert.Contains(lineas, "   HelpLink: ", "La excepción interna no recibe las opciones de quien llama.");
+        }
+
         private static Exception Lanzada(Exception excepcion)
         {
             try

@@ -46,5 +46,16 @@ namespace Kitpymes.Core.Shared.Tests.Extensions
         {
             Assert.AreEqual(value, value.ToThrowIfNotHostname());
         }
+
+        // Cambio de la 2.1.1: ToThrowIfNot ya hace lo mismo que ToIs, también donde la expresión regular es estricta.
+        [TestMethod]
+        [DataRow("1.example.com")]
+        [DataRow("192.168.1.1")]
+        [DataRow("server1")]
+        public void ToThrowIfNotDomain_RechazaLoQueRechazaToIsDomain(string value)
+        {
+            Assert.IsFalse(value.ToIsDomain());
+            Assert.ThrowsExactly<SharedException>(() => value.ToThrowIfNotDomain());
+        }
     }
 }

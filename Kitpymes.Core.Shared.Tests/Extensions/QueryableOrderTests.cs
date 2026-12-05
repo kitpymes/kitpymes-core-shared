@@ -42,6 +42,26 @@ namespace Kitpymes.Core.Shared.Tests.Extensions
         }
 
         [TestMethod]
+        public void ToPaged_Descendente_TambienEnLaConsulta()
+        {
+            var expresion = Filas.AsQueryable().ToPaged(nameof(Fila.Nombre), ascending: false).Expression;
+            var descendente = false;
+            while (expresion is MethodCallExpression llamada)
+            {
+                descendente |= llamada.Method.DeclaringType == typeof(Queryable) && llamada.Method.Name == nameof(Queryable.OrderByDescending);
+                expresion = llamada.Arguments[0];
+            }
+
+            Assert.IsTrue(descendente);
+        }
+
+        [TestMethod]
+        public void ToPaged_PropiedadQueNoExiste_Lanza()
+        {
+            Assert.ThrowsExactly<ArgumentException>(() => Filas.AsQueryable().ToPaged("NoExiste"));
+        }
+
+        [TestMethod]
         public void ToPaged_PorFecha_YPorGuid()
         {
             try

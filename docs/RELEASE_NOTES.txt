@@ -1,3 +1,13 @@
+# v.2.1.1
+Parche: corrige fallos encontrados al subir la prueba de mutación. Ninguno quita ni cambia API pública; dos cambian el comportamiento (marcados).
+
+## Corregido
+- ToThrowIfNotDomain y ToThrowIfNotHostname comprobaban un subdominio (ToIsSubdomain): dejaban pasar valores como "123" o "con_guion_bajo". Ahora comprueban dominio y nombre de máquina, como ToIsDomain y ToIsHostname.
+- ToDirectorySaveFileAsync sólo creaba la carpeta si ya existía (condición al revés): guardar en una carpeta nueva lanzaba DirectoryNotFoundException.
+- ToDirectoryReadFilesAsync sin extensiones no leía ningún fichero, y con extensión lanzaba ArgumentException (buscaba la ruta completa de cada fichero como un nombre dentro de la carpeta). Ahora lee todos los que encuentra, también en subcarpetas.
+- CAMBIO DE COMPORTAMIENTO: ToPaged ordena dentro de la consulta (Queryable.OrderBy) en vez de en memoria. Con EF Core traía la tabla entera antes de paginar; ahora ordena la base de datos, con su intercalación (el orden de textos puede cambiar), y una propiedad que EF Core no traduce (no mapeada o calculada) lanza al ejecutar la consulta en vez de ordenarse en memoria. Además, ordenar por una propiedad DateTime, Guid u otro tipo fuera de su lista ya no lanza ArgumentException.
+- CAMBIO DE COMPORTAMIENTO: ToFullMessageDetail cambiaba ExceptionOptions.Default, que es de todo el proceso: cada excepción interna subía la sangría de las llamadas siguientes y unas opciones propias se quedaban para siempre. Ahora trabaja sobre una copia; quien cambie ExceptionOptions.Default a propósito sigue viendo su cambio.
+
 # v.2.1.0
 Versión menor: añade y corrige sin romper. Lo que se sustituye queda como obsoleto y se elimina en la 3.0.0.
 

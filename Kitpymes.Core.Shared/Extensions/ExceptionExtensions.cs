@@ -52,7 +52,8 @@ public static class ExceptionExtensions
     {
         exception.ToThrowIfNullOrEmpty();
 
-        var settings = options.ToConfigureOrDefault(ExceptionOptions.Default);
+        // Una copia: ToConfigureOrDefault aplica la acción sobre el objeto que recibe, y Default es de todo el proceso.
+        var settings = options.ToConfigureOrDefault(ExceptionOptions.Default.Copy());
 
         var stringBuilder = new StringBuilder();
 
@@ -192,4 +193,11 @@ public class ExceptionOptions
     /// Obtiene o establece el número de espacios en una sangría. El valor predeterminado es cuatro.
     /// </summary>
     internal int IndentSize { get; set; }
+
+    internal ExceptionOptions Copy() => new ()
+    {
+        IndentSize = IndentSize,
+        IndentLevel = IndentLevel,
+        OmitNullValues = OmitNullValues,
+    };
 }

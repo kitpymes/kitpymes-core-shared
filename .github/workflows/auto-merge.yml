@@ -71,7 +71,7 @@ jobs:
       RUN_CI: ${{ github.event.workflow_run.id }}
       RESULTADO_CI: ${{ github.event.workflow_run.conclusion }}
       # Jobs de ci que tienen que estar en verde de verdad (no omitidos). Cambia según el repo.
-      JOBS_EN_VERDE: build-test marcas
+      JOBS_EN_VERDE: build-test mutation marcas
     steps:
       - name: Decidir si se fusiona
         id: decidir

@@ -10,7 +10,6 @@ namespace Kitpymes.Core.Shared.Extensions;
 using System;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Reflection;
 
 /*
   Clase de extensión QueryableExtensions
@@ -114,14 +113,13 @@ public static class QueryableExtensions
         var body = properties.Split('.').Aggregate<string, Expression>(parameter, Expression.Property);
         var keySelector = Expression.Lambda(body, parameter);
 
-        var name = ascending ? nameof(Queryable.OrderBy) : nameof(Queryable.OrderByDescending);
-        var orderBy = typeof(Queryable)
-            .GetMethods(BindingFlags.Public | BindingFlags.Static)
-            .Single(x => x.Name == name && x.GetParameters().Length == 2)
-            .MakeGenericMethod(typeof(T), body.Type);
+        var call = Expression.Call(
+            typeof(Queryable),
+            ascending ? nameof(Queryable.OrderBy) : nameof(Queryable.OrderByDescending),
+            new[] { typeof(T), body.Type },
+            queryable.Expression,
+            Expression.Quote(keySelector));
 
-        var ordered = orderBy.Invoke(null, new object[] { queryable, keySelector }) as IQueryable<T>;
-
-        return ordered!;
+        return queryable.Provider.CreateQuery<T>(call);
     }
 }

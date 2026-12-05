@@ -122,7 +122,12 @@ public static class ExceptionExtensions
     {
         stringBuilder.AppendLine(CultureInfo.CurrentCulture, $"{options.Indent}{propertyName} =>");
 
-        var innerExceptionString = exception.ToFullMessageDetail(x => x.IndentLevel = options.IndentLevel + 2);
+        var innerExceptionString = exception.ToFullMessageDetail(x =>
+        {
+            x.IndentLevel = options.IndentLevel + 2;
+            x.IndentSize = options.IndentSize;
+            x.OmitNullValues = options.OmitNullValues;
+        });
 
         stringBuilder.AppendLine(innerExceptionString);
     }

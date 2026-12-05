@@ -8,9 +8,9 @@
 namespace Kitpymes.Core.Shared.Extensions;
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Reflection;
 
 /*
   Clase de extensión QueryableExtensions
@@ -26,6 +26,10 @@ using System.Linq.Expressions;
 /// </remarks>
 public static class QueryableExtensions
 {
+    private static readonly MethodInfo OrderByMethod = new Func<IQueryable<object>, Expression<Func<object, object>>, IOrderedQueryable<object>>(Queryable.OrderBy).Method.GetGenericMethodDefinition();
+
+    private static readonly MethodInfo OrderByDescendingMethod = new Func<IQueryable<object>, Expression<Func<object, object>>, IOrderedQueryable<object>>(Queryable.OrderByDescending).Method.GetGenericMethodDefinition();
+
     /// <summary>
     /// Filtra una secuencia de valores basada en un predicado.
     /// </summary>
@@ -108,97 +112,14 @@ public static class QueryableExtensions
         queryable.ToThrowIfNullOrEmpty();
         properties.ToThrowIfNullOrEmpty();
 
-        var propertiesOrder = properties.Split('.');
+        // Se ordena dentro de la consulta (Queryable.OrderBy con una expresión), no en memoria: con EF Core, ordenar
+        // con AsEnumerable traía la tabla entera antes de paginar. Vale para cualquier tipo de propiedad.
+        var parameter = Expression.Parameter(typeof(T));
+        var body = properties.Split('.').Aggregate<string, Expression>(parameter, Expression.Property);
+        var keySelector = Expression.Lambda(body, parameter);
 
-        Type? propertyType = typeof(T);
+        var orderBy = (ascending ? OrderByMethod : OrderByDescendingMethod).MakeGenericMethod(typeof(T), body.Type);
 
-        propertyType = propertiesOrder.Aggregate(propertyType, (Type? propertyTypeCurrent, string propertyName) =>
-            propertyTypeCurrent?.GetProperty(propertyName)?.PropertyType);
-
-        if (propertyType == typeof(sbyte))
-        {
-            return queryable.ToOrder<T, sbyte>(propertiesOrder, ascending);
-        }
-
-        if (propertyType == typeof(short))
-        {
-            return queryable.ToOrder<T, short>(propertiesOrder, ascending);
-        }
-
-        if (propertyType == typeof(int))
-        {
-            return queryable.ToOrder<T, int>(propertiesOrder, ascending);
-        }
-
-        if (propertyType == typeof(long))
-        {
-            return queryable.ToOrder<T, long>(propertiesOrder, ascending);
-        }
-
-        if (propertyType == typeof(byte))
-        {
-            return queryable.ToOrder<T, byte>(propertiesOrder, ascending);
-        }
-
-        if (propertyType == typeof(ushort))
-        {
-            return queryable.ToOrder<T, ushort>(propertiesOrder, ascending);
-        }
-
-        if (propertyType == typeof(uint))
-        {
-            return queryable.ToOrder<T, uint>(propertiesOrder, ascending);
-        }
-
-        if (propertyType == typeof(ulong))
-        {
-            return queryable.ToOrder<T, ulong>(propertiesOrder, ascending);
-        }
-
-        if (propertyType == typeof(char))
-        {
-            return queryable.ToOrder<T, char>(propertiesOrder, ascending);
-        }
-
-        if (propertyType == typeof(float))
-        {
-            return queryable.ToOrder<T, float>(propertiesOrder, ascending);
-        }
-
-        if (propertyType == typeof(double))
-        {
-            return queryable.ToOrder<T, double>(propertiesOrder, ascending);
-        }
-
-        if (propertyType == typeof(decimal))
-        {
-            return queryable.ToOrder<T, decimal>(propertiesOrder, ascending);
-        }
-
-        if (propertyType == typeof(bool))
-        {
-            return queryable.ToOrder<T, bool>(propertiesOrder, ascending);
-        }
-
-        if (propertyType == typeof(string))
-        {
-            return queryable.ToOrder<T, string>(propertiesOrder, ascending);
-        }
-
-        return queryable.ToOrder<T, object>(propertiesOrder, ascending);
-    }
-
-    private static IQueryable<T> ToOrder<T, TKey>(
-        this IQueryable<T> queryable,
-        IEnumerable<string> properties,
-        bool ascending)
-    {
-        var parameters = Expression.Parameter(typeof(T));
-
-        var body = properties.Aggregate<string, Expression>(parameters, Expression.Property);
-
-        var expression = Expression.Lambda<Func<T, TKey>>(body, parameters).Compile();
-
-        return ascending ? queryable.AsEnumerable().OrderBy(expression).AsQueryable() : queryable.AsEnumerable().OrderByDescending(expression).AsQueryable();
+        return (IQueryable<T>)orderBy.Invoke(null, new object[] { queryable, keySelector })!;
     }
 }

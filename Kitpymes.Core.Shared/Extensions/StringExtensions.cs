@@ -541,7 +541,7 @@ public static class StringExtensions
         fileName.ToThrowIfNullOrEmpty();
         bytes.ToThrowIfNullOrEmptyCollection();
 
-        if (ifNoExistDirectoryCreate && directoryPath.ToIsDirectory())
+        if (ifNoExistDirectoryCreate && !directoryPath.ToIsDirectory())
         {
             Directory.CreateDirectory(directoryPath);
         }
@@ -571,13 +571,7 @@ public static class StringExtensions
             return null;
         }
 
-        var filePath = fileInfo.FullName;
-
-        var fileBytes = await File.ReadAllBytesAsync(filePath).ConfigureAwait(false);
-
-        var fileConvert = Convert.ToBase64String(fileBytes);
-
-        return (fileInfo.Name, filePath, fileConvert, fileBytes, fileInfo.Length, fileInfo.Extension);
+        return await ReadFileAsync(fileInfo).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -598,15 +592,19 @@ public static class StringExtensions
         List<(string fileName, string filePath, string fileConvert, byte[] fileBytes, long fileLength, string fileContentType)?> filesReading = [];
 #pragma warning restore SA1010 // Opening square brackets should be spaced correctly
 
-        includeExtensions ??=["*.*"];
+        // Sin extensiones, todos los ficheros (params nunca llega null: sin argumentos es una lista vacía).
+        if (includeExtensions is null || includeExtensions.Length == 0)
+        {
+            includeExtensions = new[] { "*.*" };
+        }
 
         foreach (var extension in includeExtensions)
         {
-            foreach (var name in Directory.GetFiles(directoryPath, extension, searchOption))
+            foreach (var path in Directory.GetFiles(directoryPath, extension, searchOption))
             {
-                var file = await directoryPath.ToDirectoryReadFileAsync(name).ConfigureAwait(false);
-
-                filesReading.Add(file);
+                // GetFiles devuelve la ruta completa, también de las subcarpetas: se lee ese fichero, no se busca su
+                // nombre en la carpeta de arriba.
+                filesReading.Add(await ReadFileAsync(new FileInfo(path)).ConfigureAwait(false));
             }
         }
 
@@ -675,4 +673,11 @@ public static class StringExtensions
           .Select(s => s[RandomNumberGenerator.GetInt32(toExclusive: s.Length)]).ToArray());
 
     #endregion ToRandom
+
+    private static async Task<(string fileName, string filePath, string fileConvert, byte[] fileBytes, long fileLength, string fileContentType)?> ReadFileAsync(FileInfo fileInfo)
+    {
+        var fileBytes = await File.ReadAllBytesAsync(fileInfo.FullName).ConfigureAwait(false);
+
+        return (fileInfo.Name, fileInfo.FullName, Convert.ToBase64String(fileBytes), fileBytes, fileInfo.Length, fileInfo.Extension);
+    }
 }

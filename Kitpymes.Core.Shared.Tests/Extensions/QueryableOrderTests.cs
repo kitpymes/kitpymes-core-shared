@@ -27,8 +27,18 @@ namespace Kitpymes.Core.Shared.Tests.Extensions
 
             var pagina = origen.ToPaged(nameof(Fila.Nombre));
 
-            Assert.AreSame(origen.Provider, pagina.Provider, "Ordena en memoria: AsEnumerable carga la tabla entera antes de paginar.");
-            StringAssert.Contains(pagina.Expression.ToString(), "OrderBy");
+            // Debajo de Take y Skip tiene que estar Queryable.OrderBy sobre la consulta de origen, no una lista ya
+            // ordenada en memoria.
+            var expresion = pagina.Expression;
+            var ordenaEnLaConsulta = false;
+            while (expresion is MethodCallExpression llamada)
+            {
+                ordenaEnLaConsulta |= llamada.Method.DeclaringType == typeof(Queryable) && llamada.Method.Name == nameof(Queryable.OrderBy);
+                expresion = llamada.Arguments[0];
+            }
+
+            Assert.IsTrue(ordenaEnLaConsulta, "Ordena en memoria: AsEnumerable carga la tabla entera antes de paginar.");
+            Assert.AreSame(origen.Expression, expresion, "No parte de la consulta de origen.");
         }
 
         [TestMethod]

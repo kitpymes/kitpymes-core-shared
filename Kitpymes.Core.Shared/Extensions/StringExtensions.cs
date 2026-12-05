@@ -598,14 +598,17 @@ public static class StringExtensions
             includeExtensions = new[] { "*.*" };
         }
 
-        foreach (var extension in includeExtensions)
+        // "txt" y ".txt" valen como "*.txt"; un fichero que encajan dos patrones se lee una vez.
+        var paths = includeExtensions
+            .Select(x => x.Contains('*', StringComparison.Ordinal) || x.Contains('?', StringComparison.Ordinal) ? x : $"*.{x.TrimStart('.')}")
+            .SelectMany(x => Directory.GetFiles(directoryPath, x, searchOption))
+            .Distinct(StringComparer.Ordinal);
+
+        foreach (var path in paths)
         {
-            foreach (var path in Directory.GetFiles(directoryPath, extension, searchOption))
-            {
-                // GetFiles devuelve la ruta completa, también de las subcarpetas: se lee ese fichero, no se busca su
-                // nombre en la carpeta de arriba.
-                filesReading.Add(await ReadFileAsync(new FileInfo(path)).ConfigureAwait(false));
-            }
+            // GetFiles devuelve la ruta completa, también de las subcarpetas: se lee ese fichero, no se busca su
+            // nombre en la carpeta de arriba.
+            filesReading.Add(await ReadFileAsync(new FileInfo(path)).ConfigureAwait(false));
         }
 
         return filesReading;

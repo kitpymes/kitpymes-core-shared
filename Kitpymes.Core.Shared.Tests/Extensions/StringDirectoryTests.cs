@@ -85,6 +85,22 @@ namespace Kitpymes.Core.Shared.Tests.Extensions
             }
         }
 
+        [TestMethod]
+        public async Task ReadFilesAsync_ExtensionSinAsterisco_YPatronesQueSeSolapan()
+        {
+            Escribir("a.txt", "uno");
+            Escribir("c.json", "tres");
+
+            foreach (var extension in new[] { "txt", ".txt", "*.txt" })
+            {
+                var ficheros = await carpeta.ToDirectoryReadFilesAsync(SearchOption.AllDirectories, extension);
+                CollectionAssert.AreEqual(new[] { "a.txt" }, ficheros!.Select(x => x!.Value.fileName).ToArray(), extension);
+            }
+
+            var todos = await carpeta.ToDirectoryReadFilesAsync(SearchOption.AllDirectories, "*.txt", "*.*");
+            Assert.AreEqual(2, todos!.Count, "Lee dos veces el fichero que encajan dos patrones.");
+        }
+
         private void Escribir(string ruta, string texto)
         {
             var completa = Path.Combine(carpeta, ruta);

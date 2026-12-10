@@ -636,7 +636,7 @@ public static class Regexp
 
     public const string ForDecimal = @"^((-?[1-9]+)|[0-9]+)(\.?|\,?)([0-9]*)$";
 
-    public const string ForEmail = @"^([\w\.\-]+)@([\w\-]+)((\.(\w){2,3})+)$";
+    public const string ForEmail = "..."; // regla del correo: ver el comentario en Regexp.cs
 
     public const string ForHex = "^#?([a-f0-9]{6}|[a-f0-9]{3})$";
 

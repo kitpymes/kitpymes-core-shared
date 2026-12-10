@@ -8,7 +8,7 @@ namespace Kitpymes.Core.Shared.Tests.Extensions
 {
     // Regla de formato del correo, la misma en Shared, Validations y Entities (las dos la copian y la comparan con
     // esta en sus tests): la anterior o la simple (una @, parte local y dominio hechos de trozos no vacíos separados
-    // por un punto, el dominio con al menos un punto, sin espacios, caracteres de control o invisibles ni los
+    // por un punto, el dominio con al menos un punto, sin espacios, caracteres de control o invisibles de formato ni los
     // especiales de RFC 5322). Que el correo exista lo comprueba la activación. Los límites de longitud, en la 3.0.0.
     [TestClass]
     public class EmailRuleTests

@@ -1,3 +1,13 @@
+# v.2.1.2
+Parche: la regla del correo (Regexp.ForEmail, ToIsEmail, ToThrowIfNotEmail) rechazaba correos válidos. Ahora acepta también los que cumplen una regla simple de formato; que el correo exista lo comprueba quien lo usa (por ejemplo, con un correo de activación). No deja de aceptar nada de lo que aceptaba. La misma regla está en Kitpymes.Core.Validations y Kitpymes.Core.Entities.
+
+## Corregido
+- CAMBIO DE COMPORTAMIENTO: ahora se aceptan el alias con + (ana+facturas@gmail.com), cualquier dominio de nivel superior (.info, .travel, .online, también de una letra), los subdominios (ana@mail.empresa.com, que antes fallaba porque cualquier parte del dominio de más de tres letras salvo la primera se rechazaba), el apóstrofo (o'neil@empresa.ie) y otros caracteres que admiten los proveedores (% / ? ! $ & * = ^ { } | ~ ` #), en la parte local y en el dominio.
+- La regla simple: una @; parte local y dominio hechos de trozos no vacíos separados por un punto (la parte local puede acabar en punto); el dominio con al menos un punto; sin espacios, caracteres de control o invisibles, caracteres fuera del plano básico de Unicode ni los especiales de RFC 5322 (" ( ) , : ; < > [ ] \); parte local de 64 caracteres como mucho y total de 254. Sólo usa sintaxis que .NET y JavaScript leen igual: sirve también en un [RegularExpression] que se valida en el navegador.
+- Se siguen aceptando, hasta la 3.0.0, los correos que aceptaba la regla anterior aunque no cumplan la nueva: punto al principio de la parte local o dos seguidos (.ana@empresa.com, an..a@empresa.com), un salto de línea al final, parte local de más de 64 caracteres o total de más de 254. No se pueden enviar (System.Net.Mail.MailAddress los rechaza o, el salto de línea, puede colarse en las cabeceras): conviene recortar espacios y saltos de línea antes de guardar o enviar un correo. La 3.0.0 los rechazará.
+- Regexp.ForEmail es una constante: quien la use directamente toma la regla nueva al recompilar.
+- Quien usara ToIsEmail para sanear un valor antes de meterlo en SQL, una URL o una ruta: ya no sirve para eso (ahora admite ' % / ? y otros).
+
 # v.2.1.1
 Parche: corrige fallos encontrados al subir la prueba de mutación. Ninguno quita ni cambia API pública; tres cambian el comportamiento (marcados): revisarlos antes de actualizar.
 

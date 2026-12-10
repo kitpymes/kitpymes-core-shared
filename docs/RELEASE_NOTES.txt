@@ -1,3 +1,26 @@
+# v.3.0.0
+Versión mayor: la regla del correo deja de aceptar lo que sólo aceptaba la anterior, y se quitan los obsoletos KPY0001 y KPY0002. Abajo, qué cambia y cómo migrar desde la 2.1.2.
+
+## Cambios incompatibles y cómo migrar
+
+1. Regla del correo (ToIsEmail y ToThrowIfNotEmail) más estricta. Ya no se aceptan:
+   - un punto al principio de la parte local o dos seguidos (.ana@empresa.com, an..a@empresa.com);
+   - un salto de línea al final (ana@empresa.com seguido de \n);
+   - más de 64 caracteres antes de la @ (Regexp.EmailLocalPartMaxLength) o más de 254 en total (Regexp.EmailMaxLength), los límites de RFC 5321.
+   Todo lo demás que aceptaba la 2.1.2 se sigue aceptando: la regla de formato es la misma que se añadió en la 2.1.2, sin la anterior.
+   Cómo migrar: antes de subir, buscar en la base los correos guardados que ya no pasan (los de arriba) y corregirlos, o leerlos sin validar (Kitpymes.Core.Entities 3.1.0, FromStored). Un correo que se valida al leer, al editar o al volver a enviarlo lanza a partir de ahora. Recortar espacios y saltos de línea antes de validar.
+     Antes: "ana@empresa.com\n".ToIsEmail() == true
+     Después: "ana@empresa.com\n".ToIsEmail() == false
+2. Regexp.ForEmail cambia de valor: ahora es sólo la regla de formato, sin la anterior. Es una constante: quien la compiló contra la 2.1.2 (también otra librería) sigue con el valor viejo hasta que se compila contra la 3.0.0, sin ningún error. No comprueba las longitudes; en .NET, Regex.IsMatch deja pasar un salto de línea final (el $). Para validar un correo, ToIsEmail. En un [RegularExpression(Regexp.ForEmail)] el salto final no pasa (el atributo exige que case la cadena entera), pero las longitudes no se comprueban: añadir [MaxLength(254)] si hace falta.
+3. Se quitan los obsoletos de la 2.0.x:
+   - KPY0001: ToIsNullOrAny y ToThrowIfNullOrAny. Usar ToIsNullOrEmptyCollection y ToThrowIfNullOrEmptyCollection (mismo comportamiento).
+   - KPY0002: la clase Kitpymes.Core.Shared.Util.Environment y los ToIsEnviroment(Environment) de IServiceCollection, IServiceProvider e IApplicationBuilder. Usar AppEnvironment y ToIsEnvironment(AppEnvironment.X) (mismos nombres de entorno).
+     Antes: services.ToIsEnviroment(Environment.Staging)
+     Después: services.ToIsEnvironment(AppEnvironment.Staging)
+
+## Añadido
+- Regexp.EmailMaxLength (254) y Regexp.EmailLocalPartMaxLength (64).
+
 # v.2.1.2
 Parche: la regla del correo (Regexp.ForEmail, ToIsEmail, ToThrowIfNotEmail) rechazaba correos válidos. Ahora acepta también los que cumplen una regla simple de formato; que el correo exista lo comprueba quien lo usa (por ejemplo, con un correo de activación). Sólo amplía: todo lo que aceptaba la regla anterior lo sigue aceptando (lo comprueba un test con la lista de casos y 100.000 direcciones generadas). La misma regla está en Kitpymes.Core.Validations y Kitpymes.Core.Entities.
 

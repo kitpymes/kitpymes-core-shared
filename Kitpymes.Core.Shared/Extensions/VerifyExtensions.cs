@@ -590,11 +590,18 @@ public static partial class VerifyExtensions
     #region Email
 
     /// <summary>
-    /// Verifica si el argumento contiene un email valido.
+    /// Verifica si el argumento contiene un email valido: el formato de <see cref="Regexp.ForEmail"/>, como mucho
+    /// <see cref="Regexp.EmailLocalPartMaxLength"/> caracteres antes de la @ y <see cref="Regexp.EmailMaxLength"/> en total,
+    /// y sin un salto de línea al final.
     /// </summary>
     /// <param name="argument">Argumento a verificar.</param>
     /// <returns>true | false.</returns>
-    public static bool ToIsEmail([NotNullWhen(true)] this string? argument) => argument.ToIsRegexMatch(Regexp.ForEmail);
+    public static bool ToIsEmail([NotNullWhen(true)] this string? argument)
+        => argument is not null
+            && argument.Length <= Regexp.EmailMaxLength
+            && argument.IndexOf('@', StringComparison.Ordinal) <= Regexp.EmailLocalPartMaxLength
+            && !argument.EndsWith('\n')
+            && argument.ToIsRegexMatch(Regexp.ForEmail);
 
     /// <summary>
     /// Verifica si el argumento contiene un email valido.

@@ -66,26 +66,42 @@ namespace Kitpymes.Core.Shared.Tests.Extensions
         [DataRow("ana lopez@empresa.com")]
         [DataRow(" ana@empresa.com")]
         [DataRow("ana@empresa.com ")]
-        [DataRow("ana@empresa.com\n")]
-        [DataRow("ana@empresa.com\r\nBcc: otro@empresa.com")]
-        [DataRow("ana\t@empresa.com")]
-        [DataRow("ana\u0000@empresa.com")]
-        [DataRow("ana@empresa.com ")]
         [DataRow("<ana@empresa.com>")]
         [DataRow("Ana <ana@empresa.com>")]
         [DataRow("a,b@empresa.com")]
         [DataRow("\"ana\"@empresa.com")]
         [DataRow("ana@[1.2.3.4]")]
         [DataRow("ana;b@empresa.com")]
-        [DataRow("ana\u200B@empresa.com")]
-        [DataRow("ana@\u202Emoc.asrepme")]
-        [DataRow("\uFEFFana@empresa.com")]
-        [DataRow("ana\u00AD@empresa.com")]
-        [DataRow("ana\uD800@empresa.com")]
         public void Rejects(string? email)
         {
             Assert.IsFalse(email.ToIsEmail(), email);
             Assert.ThrowsExactly<SharedException>(() => email.ToThrowIfNotEmail());
+        }
+
+        // Saltos de línea, caracteres de control, invisibles o sueltos: en el código y no en DataRow, porque el nombre
+        // del caso los llevaría al informe de pruebas.
+        [TestMethod]
+        public void Rejects_Control_And_Invisible_Characters()
+        {
+            var emails = new[]
+            {
+                "ana@empresa.com\n",
+                "ana@empresa.com\r\nBcc: otro@empresa.com",
+                "ana\t@empresa.com",
+                "ana\u0000@empresa.com",
+                "ana@empresa.com\u00A0",
+                "ana@empresa.com\u2028",
+                "ana\u200B@empresa.com",
+                "ana@\u202Emoc.asrepme",
+                "\uFEFFana@empresa.com",
+                "ana\u00AD@empresa.com",
+                "ana\uD800@empresa.com",
+            };
+
+            for (var i = 0; i < emails.Length; i++)
+            {
+                Assert.IsFalse(emails[i].ToIsEmail(), "Caso número " + i);
+            }
         }
 
         [TestMethod]

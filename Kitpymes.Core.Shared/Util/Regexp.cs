@@ -32,11 +32,23 @@ public static class Regexp
     public const string ForDecimal = @"^((-?[1-9]+)|[0-9]+)(\.?|\,?)([0-9]*)$";
 
     /// <summary>
-    /// Expresión regular para un email: la regla anterior (<see cref="EmailLegacy"/>, primero, para que sus grupos de
-    /// captura salgan como antes), que se quita en la 3.0.0 y se mantiene para no rechazar correos que ya se aceptaban y
-    /// pueden estar guardados, o la regla simple de formato (<see cref="EmailRule"/>). Que el correo exista lo comprueba la activación. Validations y Entities copian esta misma cadena.
+    /// Expresión regular para el formato de un email (<see cref="EmailRule"/>). No comprueba las longitudes
+    /// (<see cref="EmailLocalPartMaxLength"/> y <see cref="EmailMaxLength"/>) ni, en .NET, el salto de línea final que deja
+    /// pasar <c>$</c>: <c>ToIsEmail</c> sí. En un <c>[RegularExpression]</c> el salto final no pasa (el atributo exige que case
+    /// la cadena entera), pero las longitudes tampoco se comprueban. Que el correo exista lo comprueba la activación.
+    /// Validations y Entities copian esta misma cadena.
     /// </summary>
-    public const string ForEmail = "(?:" + EmailLegacy + ")|(?:" + EmailRule + ")";
+    public const string ForEmail = EmailRule;
+
+    /// <summary>
+    /// Longitud máxima de un email (RFC 5321).
+    /// </summary>
+    public const int EmailMaxLength = 254;
+
+    /// <summary>
+    /// Longitud máxima de la parte local de un email, antes de la @ (RFC 5321).
+    /// </summary>
+    public const int EmailLocalPartMaxLength = 64;
 
     /// <summary>
     /// Expresión regular de un número hexadecimal.
@@ -88,19 +100,12 @@ public static class Regexp
     /// punto (la parte local puede acabar en punto, el dominio tiene al menos dos trozos); sin espacios, caracteres de
     /// control o invisibles de formato, ni los especiales de RFC 5322 (<c>" ( ) , : ; &lt; &gt; [ ] \</c>). Sin límites de
     /// longitud ni comprobaciones hacia delante, para que valga con <c>RegexOptions.NonBacktracking</c>; los límites
-    /// (64 y 254) llegan en la 3.0.0, comprobados aparte. Sólo usa sintaxis que .NET y JavaScript leen igual (sin
+    /// (64 y 254) se comprueban aparte. Sólo usa sintaxis que .NET y JavaScript leen igual (sin
     /// bandera, con la u y con la v; por eso los paréntesis de la clase van escapados), para que valga también en un
-    /// <c>[RegularExpression]</c> que se valida en el navegador o en el atributo <c>pattern</c> de HTML. Como en la
-    /// regla anterior, en .NET <c>$</c> deja pasar un salto de línea final (en JavaScript, no); la 3.0.0 lo rechaza.
+    /// <c>[RegularExpression]</c> que se valida en el navegador o en el atributo <c>pattern</c> de HTML. En .NET
+    /// <c>$</c> deja pasar un salto de línea final (en JavaScript, no); <c>ToIsEmail</c> lo rechaza aparte.
     /// </summary>
     private const string EmailRule = "^" + EmailPart + @"(?:\." + EmailPart + @")*\.?@" + EmailPart + @"(?:\." + EmailPart + @")+$";
-
-    /// <summary>
-    /// Regla de email anterior a la 2.1.2, tal cual. Se quita en la 3.0.0: acepta algunos correos que no se pueden
-    /// enviar (punto al principio de la parte local o dos seguidos, un salto de línea al final, más de 64 o 254
-    /// caracteres).
-    /// </summary>
-    private const string EmailLegacy = @"^([\w\.\-]+)@([\w\-]+)((\.(\w){2,3})+)$";
 
     /// <summary>
     /// Un trozo de un email: uno o más caracteres que no son espacio en blanco (también U+0085 y U+FEFF, para que los

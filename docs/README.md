@@ -426,9 +426,9 @@ public static class VerifyExtensions
 
     public static TArgument ToThrowIfNullOrEmpty<TArgument>([NotNull] this TArgument? argument, [CallerArgumentExpression(nameof(argument))] string? argumentName = null, string? message = null) {}
 
-    public static bool ToIsNullOrAny([NotNullWhen(false)] this IEnumerable? argument) {}
+    public static bool ToIsNullOrEmptyCollection([NotNullWhen(false)] this IEnumerable? argument) {}
 
-    public static IEnumerable<TArgument> ToThrowIfNullOrAny<TArgument>([NotNull] this IEnumerable<TArgument>? argument, [CallerArgumentExpression(nameof(argument))] string? argumentName = null) {}
+    public static IEnumerable<TArgument> ToThrowIfNullOrEmptyCollection<TArgument>([NotNull] this IEnumerable<TArgument>? argument, [CallerArgumentExpression(nameof(argument))] string? argumentName = null) {}
 
     public static bool ToIsGreater([NotNullWhen(true)] this object? argument, long min) {}
 
@@ -636,7 +636,11 @@ public static class Regexp
 
     public const string ForDecimal = @"^((-?[1-9]+)|[0-9]+)(\.?|\,?)([0-9]*)$";
 
-    public const string ForEmail = "..."; // regla del correo: ver el comentario en Regexp.cs
+    public const string ForEmail = "..."; // formato del correo: ver el comentario en Regexp.cs
+
+    public const int EmailMaxLength = 254;
+
+    public const int EmailLocalPartMaxLength = 64;
 
     public const string ForHex = "^#?([a-f0-9]{6}|[a-f0-9]{3})$";
 

@@ -132,18 +132,6 @@ namespace Kitpymes.Core.Shared.Tests.Extensions
             Assert.AreEqual(4, AppEnvironment.All.Length);
         }
 
-#pragma warning disable KPY0002 // Se prueba que los métodos obsoletos siguen funcionando igual.
-        [TestMethod]
-        public void Obsolete_ToIsEnviroment_Still_Works()
-        {
-            var services = new ServiceCollection().FakeAddHostEnvironment(x => x.EnvironmentName = "Staging");
-
-            Assert.IsTrue(services.ToIsEnviroment(Shared.Util.Environment.Staging));
-            Assert.IsFalse(services.ToIsEnviroment(Shared.Util.Environment.Production));
-            Assert.IsTrue(services.BuildServiceProvider().ToIsEnviroment(Shared.Util.Environment.Staging));
-        }
-#pragma warning restore KPY0002
-
         [TestMethod]
         public void ToIsDevelopment_Passing_IHostEnvironment_With_Invalid_EnviromentName_Returns_False()
         {

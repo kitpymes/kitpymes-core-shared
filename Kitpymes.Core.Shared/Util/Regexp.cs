@@ -32,9 +32,11 @@ public static class Regexp
     public const string ForDecimal = @"^((-?[1-9]+)|[0-9]+)(\.?|\,?)([0-9]*)$";
 
     /// <summary>
-    /// Expresión regular para un email.
+    /// Expresión regular para un email: la regla anterior (<see cref="EmailLegacy"/>, primero, para que sus grupos de
+    /// captura salgan como antes), que se quita en la 3.0.0 y se mantiene para no rechazar correos que ya se aceptaban y
+    /// pueden estar guardados, o la regla simple de formato (<see cref="EmailRule"/>). Que el correo exista lo comprueba la activación. Validations y Entities copian esta misma cadena.
     /// </summary>
-    public const string ForEmail = @"^([\w\.\-]+)@([\w\-]+)((\.(\w){2,3})+)$";
+    public const string ForEmail = "(?:" + EmailLegacy + ")|(?:" + EmailRule + ")";
 
     /// <summary>
     /// Expresión regular de un número hexadecimal.
@@ -80,4 +82,32 @@ public static class Regexp
     /// Expresión regular para un hostname.
     /// </summary>
     public const string ForHostname = @"^(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9\-]*[a-zA-Z0-9])\.)*([A-Za-z0-9]|[A-Za-z0-9][A-Za-z0-9\-]*[A-Za-z0-9])$";
+
+    /// <summary>
+    /// Regla simple de formato de un email: una @; parte local y dominio hechos de trozos no vacíos separados por un
+    /// punto (la parte local puede acabar en punto, el dominio tiene al menos dos trozos); sin espacios, caracteres de
+    /// control o invisibles, ni los especiales de RFC 5322 (<c>" ( ) , : ; &lt; &gt; [ ] \</c>). Sin límites de
+    /// longitud ni comprobaciones hacia delante, para que valga con <c>RegexOptions.NonBacktracking</c>; los límites
+    /// (64 y 254) llegan en la 3.0.0, comprobados aparte. Sólo usa sintaxis que .NET y JavaScript leen igual (sin
+    /// bandera, con la u y con la v; por eso los paréntesis de la clase van escapados), para que valga también en un
+    /// <c>[RegularExpression]</c> que se valida en el navegador o en el atributo <c>pattern</c> de HTML. Como en la
+    /// regla anterior, en .NET <c>$</c> deja pasar un salto de línea final (en JavaScript, no); la 3.0.0 lo rechaza.
+    /// </summary>
+    private const string EmailRule = "^" + EmailPart + @"(?:\." + EmailPart + @")*\.?@" + EmailPart + @"(?:\." + EmailPart + @")+$";
+
+    /// <summary>
+    /// Regla de email anterior a la 2.1.2, tal cual. Se quita en la 3.0.0: acepta algunos correos que no se pueden
+    /// enviar (punto al principio de la parte local o dos seguidos, un salto de línea al final, más de 64 o 254
+    /// caracteres).
+    /// </summary>
+    private const string EmailLegacy = @"^([\w\.\-]+)@([\w\-]+)((\.(\w){2,3})+)$";
+
+    /// <summary>
+    /// Un trozo de un email: uno o más caracteres que no son espacio en blanco (también U+0085 y U+FEFF, para que los
+    /// dos motores coincidan), control (U+0000-U+001F, U+007F-U+009F), invisibles de formato (U+00AD, U+0600-U+0605,
+    /// U+061C, U+06DD, U+070F, U+0890-U+0891, U+08E2, U+180E, U+200B-U+200F, U+202A-U+202E, U+2060-U+2064,
+    /// U+2066-U+206F, U+FFF9-U+FFFB), sustitutos (fuera del plano básico no se admite nada), uso privado, @, punto
+    /// ni especiales de RFC 5322.
+    /// </summary>
+    private const string EmailPart = @"[^\s\x85\uFEFF\x00-\x1F\x7F-\x9F\u00AD\u0600-\u0605\u061C\u06DD\u070F\u0890\u0891\u08E2\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFFF9-\uFFFB\uD800-\uDFFF\uE000-\uF8FF@""\(\),:;<>\[\]\\.]+";
 }

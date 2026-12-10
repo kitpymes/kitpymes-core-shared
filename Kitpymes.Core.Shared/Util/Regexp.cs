@@ -32,9 +32,13 @@ public static class Regexp
     public const string ForDecimal = @"^((-?[1-9]+)|[0-9]+)(\.?|\,?)([0-9]*)$";
 
     /// <summary>
-    /// Expresión regular para un email.
+    /// Expresión regular para un email. Regla simple de formato (que el correo exista lo comprueba la activación):
+    /// una @; parte local y dominio hechos de trozos no vacíos separados por un punto (la parte local puede acabar en
+    /// punto, el dominio tiene al menos dos trozos); sin espacios, caracteres de control o invisibles, ni los
+    /// especiales de RFC 5322 (<c>" ( ) , : ; &lt; &gt; [ ] \</c>); parte local de 64 como mucho y total de 254.
+    /// Validations y Entities copian esta misma cadena y sus tests la comparan con esta.
     /// </summary>
-    public const string ForEmail = @"^([\w\.\-]+)@([\w\-]+)((\.(\w){2,3})+)$";
+    public const string ForEmail = @"^(?=[^@]{1,64}@)(?=.{1,254}\z)" + EmailPart + @"(?:\." + EmailPart + @")*\.?@" + EmailPart + @"(?:\." + EmailPart + @")+\z";
 
     /// <summary>
     /// Expresión regular de un número hexadecimal.
@@ -80,4 +84,10 @@ public static class Regexp
     /// Expresión regular para un hostname.
     /// </summary>
     public const string ForHostname = @"^(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9\-]*[a-zA-Z0-9])\.)*([A-Za-z0-9]|[A-Za-z0-9][A-Za-z0-9\-]*[A-Za-z0-9])$";
+
+    /// <summary>
+    /// Un trozo de un email: uno o más caracteres que no son espacio, control, invisibles (formato, sustitutos, uso
+    /// privado, sin asignar), @, punto ni especiales de RFC 5322.
+    /// </summary>
+    private const string EmailPart = @"[^\s\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Cn}@""(),:;<>\[\]\\.]+";
 }

@@ -217,7 +217,6 @@ namespace Kitpymes.Core.Shared.Tests.Extensions
         [DataRow("34fsds@@sdd.f")]
         [DataRow("")]
         [DataRow(null)]
-        [DataRow("34?fsds@sdd.yy")]
         public void ThrowIfNotEmail_Passing_InvalidValue_Returns_SharedExceptionWithMessage(string? value)
         {
             Assert.ThrowsExactly<SharedException>(() => value.ToThrowIfNotEmail(nameof(value)));
@@ -232,7 +231,6 @@ namespace Kitpymes.Core.Shared.Tests.Extensions
         [DataRow("34fsds@@sdd.f")]
         [DataRow("")]
         [DataRow(null)]
-        [DataRow("34?fsds@sdd.yy")]
         public void ThrowIfNotSubdomain_Passing_InvalidValue_Returns_SharedExceptionWithMessage(string? value)
         {
             string? parameter = Guid.NewGuid().ToString();

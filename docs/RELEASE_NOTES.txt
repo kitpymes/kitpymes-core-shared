@@ -1,3 +1,19 @@
+# v.2.1.2
+Parche: la regla del correo (Regexp.ForEmail, ToIsEmail, ToThrowIfNotEmail) rechazaba correos válidos. Ahora es una regla simple de formato; que el correo exista lo comprueba quien lo usa (por ejemplo, con un correo de activación). La misma regla está en Kitpymes.Core.Validations 3.0.1 y Kitpymes.Core.Entities 3.0.1.
+
+## Corregido
+- CAMBIO DE COMPORTAMIENTO: ahora se aceptan el alias con + (ana+facturas@gmail.com), cualquier dominio de nivel superior (.info, .travel, .online, también de una letra), los subdominios (ana@mail.empresa.com, que antes fallaba porque cualquier parte del dominio de más de tres letras salvo la primera se rechazaba), el apóstrofo (o'neil@empresa.ie), un punto al final de la parte local (taro.@docomo.ne.jp) y otros caracteres que admiten los proveedores (% / ? ! $ & * = ^ { } | ~ ` #), en la parte local y en el dominio.
+- CAMBIO DE COMPORTAMIENTO: ahora se rechazan, y antes se aceptaban:
+  - un salto de línea al final ("ana@empresa.com" seguido de un salto de línea pasaba: la expresión terminaba en $ en vez de en \z);
+  - la parte local que empieza por punto o con dos puntos seguidos (.ana@empresa.com, an..a@empresa.com): System.Net.Mail.MailAddress no las admite y el envío lanzaba;
+  - la parte local de más de 64 caracteres y el correo de más de 254 (límites de RFC 5321);
+  - caracteres invisibles o de control y sustitutos sueltos.
+  Quien tenga guardados correos así y los vuelva a validar al leerlos (por ejemplo, en una conversión de EF Core) tiene que revisarlos antes de actualizar.
+- Siguen rechazándose: espacios, los especiales de RFC 5322 (" ( ) , : ; < > [ ] \), direcciones IP entre corchetes, partes locales entre comillas y dominios sin punto.
+- Se aceptan, porque el formato es correcto aunque el correo no exista: guiones al principio o al final de una parte del dominio (ana@-empresa.com).
+- Quien usara ToIsEmail para sanear un valor antes de meterlo en SQL, una URL o una ruta: ya no sirve para eso (ahora admite ' % / ? y otros).
+- Regexp.ForEmail es una constante: quien la use directamente (por ejemplo, en [RegularExpression(Regexp.ForEmail)]) toma la regla nueva al recompilar.
+
 # v.2.1.1
 Parche: corrige fallos encontrados al subir la prueba de mutación. Ninguno quita ni cambia API pública; tres cambian el comportamiento (marcados): revisarlos antes de actualizar.
 

@@ -105,10 +105,10 @@ namespace Kitpymes.Core.Shared.Tests.Extensions
             }
         }
 
-        // Hasta la 3.0.0 se siguen aceptando (pueden estar guardados y volver a validarse al leerlos), aunque no se
-        // pueden enviar o pasan de los límites de RFC 5321. En la 3.0.0 pasan a Rejects.
+        // Desde la 3.0.0 se rechazan: los aceptaba la regla anterior, pero no se pueden enviar o pasan de los límites de
+        // RFC 5321 (64 en la parte local, 254 en total). Los límites se comprueban fuera de la expresión.
         [TestMethod]
-        public void Accepts_What_The_Previous_Rule_Accepted_Until_3_0_0()
+        public void Rejects_What_Only_The_Previous_Rule_Accepted()
         {
             var emails = new[]
             {
@@ -122,8 +122,20 @@ namespace Kitpymes.Core.Shared.Tests.Extensions
 
             for (var i = 0; i < emails.Length; i++)
             {
-                Assert.IsTrue(emails[i].ToIsEmail(), "Caso número " + i);
+                Assert.IsFalse(emails[i].ToIsEmail(), "Caso número " + i);
+                Assert.ThrowsExactly<SharedException>(() => emails[i].ToThrowIfNotEmail(), "Caso número " + i);
             }
+        }
+
+        // La expresión pública ya no lleva la regla anterior: lo que sólo aceptaba aquélla no casa.
+        [TestMethod]
+        public void Public_Expression_Has_Not_The_Previous_Rule()
+        {
+            var regex = new Regex(Regexp.ForEmail, RegexOptions.CultureInvariant);
+
+            Assert.IsFalse(regex.IsMatch(".ana@empresa.com"));
+            Assert.IsFalse(regex.IsMatch("an..a@empresa.com"));
+            Assert.IsTrue(regex.IsMatch("ana@empresa.com"));
         }
 
         // El parche sólo amplía: todo lo que aceptaba la regla anterior (la de la 2.1.1, copiada aquí tal cual) lo

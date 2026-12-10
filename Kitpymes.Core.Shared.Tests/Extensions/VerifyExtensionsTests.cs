@@ -88,18 +88,6 @@ namespace Kitpymes.Core.Shared.Tests.Extensions
             Assert.AreEqual(valueExpected, result.Message);
         }
 
-#pragma warning disable KPY0001 // Se prueba que los métodos obsoletos siguen funcionando igual.
-        [TestMethod]
-        public void Obsolete_NullOrAny_Methods_Still_Work()
-        {
-            string[] parameter = [];
-
-            Assert.IsTrue(parameter.ToIsNullOrAny());
-            Assert.IsFalse(new[] { "a" }.ToIsNullOrAny());
-            Assert.ThrowsExactly<SharedException>(() => parameter.ToThrowIfNullOrAny());
-        }
-#pragma warning restore KPY0001
-
         #endregion NullOrEmptyCollection
 
         #region Range

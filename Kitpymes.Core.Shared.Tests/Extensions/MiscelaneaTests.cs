@@ -84,11 +84,6 @@ namespace Kitpymes.Core.Shared.Tests.Extensions
         public void AppEnvironment_NombresCortos()
         {
             CollectionAssert.AreEqual(new[] { "DEV", "TEST", "STAG", "PROD" }, AppEnvironment.All.Select(x => x.ShortName).ToArray());
-#pragma warning disable KPY0002 // Se prueba el obsoleto mientras exista.
-            CollectionAssert.AreEqual(
-                new[] { "DEV", "TEST", "STAG", "PROD" },
-                new[] { Kitpymes.Core.Shared.Util.Environment.Development, Kitpymes.Core.Shared.Util.Environment.Testing, Kitpymes.Core.Shared.Util.Environment.Staging, Kitpymes.Core.Shared.Util.Environment.Production }.Select(x => x.ShortName).ToArray());
-#pragma warning restore KPY0002
         }
 
         [TestMethod]

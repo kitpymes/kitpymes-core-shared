@@ -4,7 +4,6 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Kitpymes.Core.Shared.Tests.Extensions
 {
-    // Los dos últimos de Accepts no existen: no se rechazan por formato, los para la activación.
     // Regla de formato del correo, la misma en Shared, Validations y Entities (Validations y Entities la copian y la
     // comparan con esta en sus tests). Regla simple: una @, parte local y dominio hechos de trozos no vacíos separados
     // por un punto, el dominio con al menos un punto, sin espacios, caracteres de control ni los especiales de
@@ -33,6 +32,10 @@ namespace Kitpymes.Core.Shared.Tests.Extensions
         [DataRow("ana@ñandú.es")]
         [DataRow("a@b.c")]
         [DataRow("taro.@docomo.ne.jp")]
+        [DataRow("a%b/c?d!e#f$g&h*i=j^k{l}m|n~o`p@empresa.es")]
+        [DataRow("ana@emp%resa.com")]
+
+        // Estos dos no existen: no se rechazan por formato, los para la activación.
         [DataRow("ana@-empresa.com")]
         [DataRow("ana@empresa-.com")]
         public void Accepts(string email)
@@ -105,14 +108,17 @@ namespace Kitpymes.Core.Shared.Tests.Extensions
         }
 
         [TestMethod]
-        public void Rejects_Too_Long()
+        public void Rejects_Local_Part_Of_65()
         {
-            var local65 = new string('a', 65) + "@empresa.es";
-            var total255 = new string('a', 64) + "@" + new string('b', 187) + ".co";
-
-            Assert.AreEqual(255, total255.Length);
-            Assert.IsFalse(local65.ToIsEmail());
-            Assert.IsFalse(total255.ToIsEmail());
+            Assert.IsFalse((new string('a', 65) + "@empresa.es").ToIsEmail());
         }
-    }
+
+        [TestMethod]
+        public void Rejects_Total_Of_255()
+        {
+            var email = new string('a', 64) + "@" + new string('b', 187) + ".co";
+
+            Assert.AreEqual(255, email.Length);
+            Assert.IsFalse(email.ToIsEmail());
+        }    }
 }

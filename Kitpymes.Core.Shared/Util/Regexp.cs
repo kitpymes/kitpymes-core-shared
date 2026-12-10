@@ -36,9 +36,10 @@ public static class Regexp
     /// una @; parte local y dominio hechos de trozos no vacíos separados por un punto (la parte local puede acabar en
     /// punto, el dominio tiene al menos dos trozos); sin espacios, caracteres de control o invisibles, ni los
     /// especiales de RFC 5322 (<c>" ( ) , : ; &lt; &gt; [ ] \</c>); parte local de 64 como mucho y total de 254.
-    /// Validations y Entities copian esta misma cadena y sus tests la comparan con esta.
+    /// Sólo usa sintaxis que .NET y JavaScript (sin la bandera u) leen igual, para que valga también en un
+    /// <c>[RegularExpression]</c> que se valida en el navegador. Validations y Entities copian esta misma cadena.
     /// </summary>
-    public const string ForEmail = @"^(?=[^@]{1,64}@)(?=.{1,254}\z)" + EmailPart + @"(?:\." + EmailPart + @")*\.?@" + EmailPart + @"(?:\." + EmailPart + @")+\z";
+    public const string ForEmail = @"^(?=[^@]{1,64}@)(?=[\s\S]{1,254}(?![\s\S]))" + EmailPart + @"(?:\." + EmailPart + @")*\.?@" + EmailPart + @"(?:\." + EmailPart + @")+(?![\s\S])";
 
     /// <summary>
     /// Expresión regular de un número hexadecimal.
@@ -86,8 +87,11 @@ public static class Regexp
     public const string ForHostname = @"^(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9\-]*[a-zA-Z0-9])\.)*([A-Za-z0-9]|[A-Za-z0-9][A-Za-z0-9\-]*[A-Za-z0-9])$";
 
     /// <summary>
-    /// Un trozo de un email: uno o más caracteres que no son espacio, control, invisibles (formato, sustitutos, uso
-    /// privado, sin asignar), @, punto ni especiales de RFC 5322.
+    /// Un trozo de un email: uno o más caracteres que no son espacio en blanco (también U+0085 y U+FEFF, para que los
+    /// dos motores coincidan), control (U+0000-U+001F, U+007F-U+009F), invisibles de formato (U+00AD, U+0600-U+0605,
+    /// U+061C, U+06DD, U+070F, U+0890-U+0891, U+08E2, U+180E, U+200B-U+200F, U+202A-U+202E, U+2060-U+2064,
+    /// U+2066-U+206F, U+FFF9-U+FFFB), sustitutos (fuera del plano básico no se admite nada), uso privado, @, punto
+    /// ni especiales de RFC 5322.
     /// </summary>
-    private const string EmailPart = @"[^\s\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Cn}@""(),:;<>\[\]\\.]+";
+    private const string EmailPart = @"[^\s\x85\uFEFF\x00-\x1F\x7F-\x9F\u00AD\u0600-\u0605\u061C\u06DD\u070F\u0890\u0891\u08E2\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFFF9-\uFFFB\uD800-\uDFFF\uE000-\uF8FF@""(),:;<>\[\]\\.]+";
 }

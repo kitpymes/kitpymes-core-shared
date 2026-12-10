@@ -227,6 +227,7 @@ namespace Kitpymes.Core.Shared.Tests.Extensions
         #region Subdomain
 
         [TestMethod]
+        [DataRow("34?fsds@sdd.yy")]
         [DataRow("dasdasd@dsasd.._ff")]
         [DataRow("34fsds@@sdd.f")]
         [DataRow("")]

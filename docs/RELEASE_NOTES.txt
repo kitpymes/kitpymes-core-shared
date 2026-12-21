@@ -1,3 +1,15 @@
+# v.3.0.1
+Parche de privacidad: las máscaras de correo dejaban nombres a la vista. Quien las use para registros debe actualizar; lo ya registrado puede llevar datos personales. Sin cambios en la API pública.
+
+## Corregido
+- ToEmailMaskUserNameAndDomain sólo tapaba hasta el primer punto: ana.maria.lopez@empresa.com salía como a*a.maria.lopez@e*****a.com. Ahora, a*************z@e*****a.com. En un dominio con subdominio tapaba sólo el primer trozo; ahora, todos menos el último (m**l.e*****a.com).
+- Las tres (ToEmailMaskUserName, ToEmailMaskUserNameAndDomain y ToEmailMaskUserNameAndDomainAndExtension) no tapaban, o sólo a medias, un nombre con caracteres distintos de letras, dígitos y . - _ + % (a!b#c$d@x.es salía entero, o'brien@x.es como o'b***n), un nombre terminado en punto, ni uno de una o dos letras. Ahora de un nombre de dos letras se ve la primera (a*@x.es) y de uno de una, ninguna (*@x.es); lo mismo con los trozos del dominio y, en la tercera, con la extensión de dos letras (e*).
+- ToEmailMaskUserName tapa también un texto sin @ (ana sale como a*a): antes lo dejaba igual.
+- Un correo que ya se tapaba bien (letras y dígitos, nombre y dominio de tres o más) sale idéntico. En la segunda, un nombre o un dominio con guiones o + se tapa ahora entero (ana+tag@abc.com: antes a*a+t*g@a*c.com, ahora a*****g@a*c.com).
+- Un texto con varios correos se tapa correo a correo si van separados por espacios o por , ; : < > ( ) [ ] { } o comillas (también en un JSON). Los demás signos caben en el nombre de un correo y se tapan con él: clave=ana@x.es sale como c*******a@x.es, y ana@gmail.com|luis@gmail.com como un solo correo. En las dos que tapan el dominio se tapan también las palabras que los acompañan, como antes.
+- Lo que sigue a la vista: en ToEmailMaskUserName, el texto que no es el nombre (lo que va separado del correo por un signo de los de arriba, como ana(casa)@x.es, que ToIsEmail no admite); en ToEmailMaskUserName y ToEmailMaskUserNameAndDomain, lo que va pegado detrás del dominio (ana@x.es?n=pedro).
+- ToEmailMask con una expresión propia no cambia: lo que la expresión no encuentra queda a la vista.
+
 # v.3.0.0
 Versión mayor: la regla del correo deja de aceptar lo que sólo aceptaba la anterior, y se quitan los obsoletos KPY0001 y KPY0002. Abajo, qué cambia y cómo migrar desde la 2.1.2.
 

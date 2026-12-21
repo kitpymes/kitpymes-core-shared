@@ -276,18 +276,18 @@ public static class StringExtensions
     /// </summary>
     /// <param name="input">Email a crear máscara.</param>
     /// <param name="replace">Caracter con que queremos crear la máscara.</param>
-    /// <returns>miemail@gmail.com => m*****l@gmail.com.</returns>
+    /// <returns>miemail@gmail.com => m*****l@gmail.com. De un nombre de dos letras se ve la primera; de uno de una, ninguna.</returns>
     public static string? ToEmailMaskUserName(this string? input, char replace = '*')
-        => input.ToEmailMask(@"(?<=[\w]{1})[\w-\._\+%]*(?=[\w]{1}@)", replace);
+        => Util.EmailMask.Apply(input, replace, maskDomain: false, maskExtension: false);
 
     /// <summary>
     /// Crea una máscara en un email.
     /// </summary>
     /// <param name="input">Email a crear máscara.</param>
     /// <param name="replace">Caracter con que queremos crear la máscara.</param>
-    /// <returns>miemail@gmail.com => m*****l@g***l.com.</returns>
+    /// <returns>miemail@gmail.com => m*****l@g***l.com. Del dominio sólo queda a la vista su último trozo.</returns>
     public static string? ToEmailMaskUserNameAndDomain(this string? input, char replace = '*')
-        => input.ToEmailMask(@"(?<=(?:^|@)[^.]*)\B.\B", replace);
+        => Util.EmailMask.Apply(input, replace, maskDomain: true, maskExtension: false);
 
     /// <summary>
     /// Crea una máscara en un email.
@@ -296,10 +296,11 @@ public static class StringExtensions
     /// <param name="replace">Caracter con que queremos crear la máscara.</param>
     /// <returns>// miemail@gmail.com => m*****l@g***l.c*m.</returns>
     public static string? ToEmailMaskUserNameAndDomainAndExtension(this string? input, char replace = '*')
-        => input.ToEmailMask(@"(?<=(?:^|@)[^.]*)\B.\B|(?<=[\w]{1})[\w-\+%]*(?=[\w]{1})", replace);
+        => Util.EmailMask.Apply(input, replace, maskDomain: true, maskExtension: true);
 
     /// <summary>
-    /// Crea una máscara en un email.
+    /// Crea una máscara en un email con una expresión propia. Lo que la expresión no encuentre queda a la vista: para
+    /// registros, usar una de las otras tres.
     /// </summary>
     /// <param name="input">Email a crear máscara.</param>
     /// <param name="pattern">Expresión regular.</param>

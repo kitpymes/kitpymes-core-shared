@@ -31,11 +31,11 @@ public static class GuidExtensions
     /// <returns>Guid secuencial.</returns>
     public static Guid ToSecuencial(this Guid input)
     {
-        var counter = DateTime.UtcNow.Ticks;
+        var counter = NextCounter();
 
         var bytes = input.ToByteArray();
 
-        var counterBytes = BitConverter.GetBytes(Interlocked.Increment(ref counter));
+        var counterBytes = BitConverter.GetBytes(counter);
 
         if (!BitConverter.IsLittleEndian)
         {
@@ -52,5 +52,22 @@ public static class GuidExtensions
         bytes[15] = counterBytes[2];
 
         return new Guid(bytes);
+    }
+
+    // El último contador entregado, de todo el proceso: con la hora sola, dos llamadas en el mismo instante daban el mismo.
+    private static long lastCounter;
+
+    private static long NextCounter()
+    {
+        while (true)
+        {
+            var last = Interlocked.Read(ref lastCounter);
+            var next = Math.Max(last + 1, DateTime.UtcNow.Ticks);
+
+            if (Interlocked.CompareExchange(ref lastCounter, next, last) == last)
+            {
+                return next;
+            }
+        }
     }
 }

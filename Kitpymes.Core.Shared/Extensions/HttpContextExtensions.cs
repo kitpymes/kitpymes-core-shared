@@ -61,7 +61,7 @@ public static class HttpContextExtensions
 
         dynamic details = new System.Dynamic.ExpandoObject();
 
-        details.User = validHttpContext.User.ToUserName() ?? Environment.UserName ?? "Anonymous";
+        details.User = validHttpContext.User.ToUserName() ?? "Anonymous";
 
         if (validHttpContext.ToTryIPv6(out var ip))
         {

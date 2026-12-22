@@ -1,3 +1,14 @@
+# v.3.0.2
+Parche: entradas corrientes que daban un resultado equivocado o una excepción. Sin cambios en la API pública.
+
+## Corregido
+- ToUserName, ToGet<string> y ToGetAll<string> lanzaban JsonException con una claim en texto (el nombre o el rol que pone cualquier proveedor de identidad): ahora devuelven el texto. Una claim en JSON se lee igual que antes (también null, que sigue dando null), y pedir otro tipo con una claim que no lo es sigue lanzando.
+- HttpContext.ToDetails ponía el usuario del sistema del servidor cuando la petición no tenía usuario, y podía acabar en un mensaje de error. Ahora, Anonymous.
+- ToSecuencial daba el mismo contador a dos Guid creados en el mismo instante por hilos distintos, así que no quedaban en orden. Ahora cada uno es mayor que el anterior dentro del proceso, en el orden de uniqueidentifier de SQL Server (no en el de Guid.CompareTo).
+- ToDirectoryReadFileAsync y ToDirectoryFileInfo lanzaban InvalidOperationException si no había ningún fichero (ahora, null) o si varios empezaban igual. Con varios, ahora leen el que se llama exactamente como se pide y, si no lo hay, el que sólo le añade la extensión (informe lee informe.txt aunque esté informe.final.txt). Si tampoco así se sabe cuál (informe.txt e informe.pdf), siguen lanzando. Con uno solo no cambia nada.
+- ToReplace con un sustituto de más de un carácter cambiaba posiciones que no eran.
+- ToIsGreater, ToIsGreaterOrEqual, ToIsLess, ToIsLessOrEqual y las que se apoyan en ellas lanzaban InvalidCastException con un enum que no es int, y OverflowException con un ulong mayor que long.MaxValue.
+
 # v.3.0.1
 Parche de privacidad: las máscaras de correo dejaban nombres a la vista. Quien las use para registros debe actualizar; lo ya registrado puede llevar datos personales. Sin cambios en la API pública.
 

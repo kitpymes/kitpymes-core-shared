@@ -11,6 +11,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -122,7 +123,7 @@ public static partial class VerifyExtensions
 
         switch (argument)
         {
-            case Enum _ when (int)argument > min:
+            case Enum en when Convert.ToDecimal(en, CultureInfo.InvariantCulture) > min:
             case string s when s.Length > min:
             case sbyte sb when sb > min:
             case short sh when sh > min:
@@ -131,7 +132,7 @@ public static partial class VerifyExtensions
             case byte by when by > min:
             case ushort us when us > min:
             case uint ui when ui > min:
-            case ulong ul when Convert.ToInt64(ul) > min:
+            case ulong ul when (decimal)ul > min:
             case char ch when ch > min:
             case float fl when fl > min:
             case double d when d > min:
@@ -157,7 +158,7 @@ public static partial class VerifyExtensions
 
         switch (argument)
         {
-            case Enum _ when (int)argument >= min:
+            case Enum en when Convert.ToDecimal(en, CultureInfo.InvariantCulture) >= min:
             case string s when s.Length >= min:
             case sbyte sb when sb >= min:
             case short sh when sh >= min:
@@ -166,7 +167,7 @@ public static partial class VerifyExtensions
             case byte by when by >= min:
             case ushort us when us >= min:
             case uint ui when ui >= min:
-            case ulong ul when Convert.ToInt64(ul) >= min:
+            case ulong ul when (decimal)ul >= min:
             case char ch when ch >= min:
             case float fl when fl >= min:
             case double d when d >= min:
@@ -220,7 +221,7 @@ public static partial class VerifyExtensions
 
         switch (argument)
         {
-            case Enum _ when (int)argument < max:
+            case Enum en when Convert.ToDecimal(en, CultureInfo.InvariantCulture) < max:
             case string s when s.Length < max:
             case sbyte sb when sb < max:
             case short sh when sh < max:
@@ -229,7 +230,7 @@ public static partial class VerifyExtensions
             case byte by when by < max:
             case ushort us when us < max:
             case uint ui when ui < max:
-            case ulong ul when Convert.ToInt64(ul) < max:
+            case ulong ul when (decimal)ul < max:
             case char ch when ch < max:
             case float fl when fl < max:
             case double d when d < max:
@@ -255,7 +256,7 @@ public static partial class VerifyExtensions
 
         switch (argument)
         {
-            case Enum _ when (int)argument <= max:
+            case Enum en when Convert.ToDecimal(en, CultureInfo.InvariantCulture) <= max:
             case string s when s.Length <= max:
             case sbyte sb when sb <= max:
             case short sh when sh <= max:
@@ -264,7 +265,7 @@ public static partial class VerifyExtensions
             case byte by when by <= max:
             case ushort us when us <= max:
             case uint ui when ui <= max:
-            case ulong ul when Convert.ToInt64(ul) <= max:
+            case ulong ul when (decimal)ul <= max:
             case char ch when ch <= max:
             case float fl when fl <= max:
             case double d when d <= max:

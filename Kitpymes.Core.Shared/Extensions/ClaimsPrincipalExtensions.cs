@@ -10,6 +10,7 @@ namespace Kitpymes.Core.Shared.Extensions;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
+using System.Text.Json;
 
 /*
     Clase de extensión ClaimsPrincipalExtensions
@@ -125,9 +126,7 @@ public static class ClaimsPrincipalExtensions
 
         if (!value.ToIsNullOrEmpty())
         {
-            var result = value.ToDeserialize<TResult>();
-
-            return result;
+            return Read<TResult>(value);
         }
 
         return null;
@@ -172,11 +171,24 @@ public static class ClaimsPrincipalExtensions
 
         if (!values.ToIsNullOrEmptyCollection())
         {
-            var result = values.Select(x => x.Value.ToDeserialize<TResult>());
+            var result = values.Select(x => Read<TResult>(x.Value));
 
             return result;
         }
 
         return null;
+    }
+
+    private static TResult? Read<TResult>(string value)
+    {
+        try
+        {
+            return value.ToDeserialize<TResult>();
+        }
+        catch (JsonException) when (typeof(TResult) == typeof(string))
+        {
+            // Las claims que no pone esta librería (el nombre, el correo, los roles) van en texto, no en JSON.
+            return (TResult)(object)value;
+        }
     }
 }

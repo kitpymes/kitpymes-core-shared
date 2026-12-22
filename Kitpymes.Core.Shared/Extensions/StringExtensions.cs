@@ -117,7 +117,7 @@ public static class StringExtensions
     /// <returns>La cadena con el valor reemplazado.</returns>
     public static string? ToReplace(this string? input, string replace, int start, int count)
     {
-        if (input.ToIsNullOrEmpty() || replace.ToIsNullOrEmpty())
+        if (input.ToIsNullOrEmpty() || replace.ToIsNullOrEmpty() || count <= 0)
         {
             return input;
         }
@@ -128,14 +128,10 @@ public static class StringExtensions
             count = input.Length;
         }
 
-        var length = start + count;
-
-        for (int i = start; i < length; i++)
-        {
-            input = input?.Remove(i, 1).Insert(i, replace);
-        }
-
-        return new string(input);
+        return string.Concat(
+            input.AsSpan(0, start),
+            string.Concat(Enumerable.Repeat(replace, count)),
+            input.AsSpan(start + count));
     }
 
     /// <summary>
@@ -496,9 +492,28 @@ public static class StringExtensions
     /// <param name="fileName">Nombre del archivo.</param>
     /// <returns>FileInfo | null.</returns>
     public static FileInfo? ToDirectoryFileInfo(this string? directoryPath, string fileName)
-    => new DirectoryInfo(directoryPath.ToThrowIfNullOrEmpty())
-            .GetFiles(string.Concat(fileName.ToThrowIfNullOrEmpty(), ".", "*"))
-            .Single();
+    {
+        var directory = new DirectoryInfo(directoryPath.ToThrowIfNullOrEmpty());
+
+        // "informe.*" encuentra informe, informe.txt e informe.final.txt.
+        var files = directory.GetFiles(string.Concat(fileName.ToThrowIfNullOrEmpty(), ".", "*"));
+
+        if (files.Length < 2)
+        {
+            return files.FirstOrDefault();
+        }
+
+        var name = Path.GetFileName(fileName);
+
+        if (name.Contains('*', StringComparison.Ordinal) || name.Contains('?', StringComparison.Ordinal))
+        {
+            return files.Single();
+        }
+
+        // Con varios, el que se llama exactamente así y, si no, el que sólo le añade la extensión.
+        return files.FirstOrDefault(file => string.Equals(file.Name, name, StringComparison.OrdinalIgnoreCase))
+            ?? files.Single(file => Path.GetFileNameWithoutExtension(file.Name).Length == name.Length);
+    }
 
     /// <summary>
     /// Elimina todas las filas de un directorio, y opcionalmente puede eliminar los subdirectorios y el directorio raiz.
